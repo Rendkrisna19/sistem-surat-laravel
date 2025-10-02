@@ -1,42 +1,51 @@
 <x-app-layout>
-  <x-slot name="header"><h2 class="font-semibold text-xl">Inbox Surat — Akademik</h2></x-slot>
-
-  <div class="p-6">
-    @if (session('ok'))
-      <div class="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-2 text-green-800">{{ session('ok') }}</div>
-    @endif
-
-    <div class="overflow-x-auto rounded-xl border bg-white">
-      <table class="min-w-full text-sm">
-        <thead class="bg-gray-50 text-left">
-          <tr>
-            <th class="px-4 py-3">Kode</th>
-            <th class="px-4 py-3">Perihal</th>
-            <th class="px-4 py-3">Pengaju</th>
-            <th class="px-4 py-3">Status</th>
-            <th class="px-4 py-3">Masuk</th>
-            <th class="px-4 py-3"></th>
-          </tr>
-        </thead>
-        <tbody>
-        @forelse($data as $row)
-          <tr class="border-t">
-            <td class="px-4 py-3 font-medium">{{ $row->tracking_code }}</td>
-            <td class="px-4 py-3">{{ $row->perihal ?? '-' }}</td>
-            <td class="px-4 py-3">{{ $row->applicant_name }} <span class="text-gray-500">({{ $row->email }})</span></td>
-            <td class="px-4 py-3"><span class="inline-flex rounded-full bg-indigo-100 px-2 py-0.5 text-xs text-indigo-700">{{ $row->status }}</span></td>
-            <td class="px-4 py-3 text-gray-500">{{ $row->created_at->format('d M Y H:i') }}</td>
-            <td class="px-4 py-3 text-right">
-              <a href="{{ route('akademik.surat.show',$row->id) }}" class="rounded-lg border px-3 py-1.5 hover:bg-gray-50">Detail</a>
-            </td>
-          </tr>
-        @empty
-          <tr><td colspan="6" class="px-4 py-10 text-center text-gray-500">Tidak ada surat menunggu.</td></tr>
-        @endforelse
-        </tbody>
-      </table>
+  <x-slot name="header">
+    <div class="flex items-center gap-3">
+      <h2 class="font-semibold text-xl">Inbox — Akademik</h2>
+      @if (session('ok'))
+        <span class="rounded-full bg-green-100 px-3 py-1 text-xs text-green-700">{{ session('ok') }}</span>
+      @endif
     </div>
+  </x-slot>
 
-    <div class="mt-4">{{ $data->links() }}</div>
+  <div class="p-0 md:p-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-6">
+
+      <aside class="lg:col-span-4 border-r bg-white">
+        <div class="p-4 border-b">
+          <div class="flex items-center gap-2">
+            <h3 class="font-semibold">Waiting For Me</h3>
+            <span class="text-xs text-gray-500">Inbox</span>
+          </div>
+        </div>
+
+        <div class="divide-y max-h-[calc(100vh-12rem)] overflow-y-auto">
+          @forelse($data as $row)
+            <a href="{{ route('akademik.surat.show', $row->id) }}" class="block p-4 hover:bg-indigo-50/40">
+              <div class="flex items-center justify-between">
+                <div class="font-medium">{{ $row->tracking_code }}</div>
+                <span class="text-xs rounded-full bg-indigo-100 text-indigo-700 px-2 py-0.5">{{ $row->status }}</span>
+              </div>
+              <div class="text-sm text-gray-700 line-clamp-1">{{ $row->perihal ?? '-' }}</div>
+              <div class="text-xs text-gray-500 mt-1">{{ $row->applicant_name }} • {{ $row->email }}</div>
+            </a>
+          @empty
+            <div class="p-6 text-center text-gray-500">Tidak ada surat.</div>
+          @endforelse
+        </div>
+
+        <div class="p-3 border-t">
+          {{ $data->withQueryString()->links() }}
+        </div>
+      </aside>
+
+      <section class="lg:col-span-8 bg-gray-50 min-h-[60vh] grid place-items-center">
+        <div class="text-center text-gray-500">
+          <div class="text-2xl mb-1">📬</div>
+          <p>Pilih salah satu surat di kiri untuk melihat detail.</p>
+        </div>
+      </section>
+
+    </div>
   </div>
 </x-app-layout>

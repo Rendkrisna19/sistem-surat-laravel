@@ -3,8 +3,8 @@
     <style>
       /* Stroke / bordered, glossy-lite */
       .stroke-input{
-        border-radius: 0.75rem;              /* rounded-xl feel */
-        border: 1.5px solid #e5e7eb;         /* gray-200/300 */
+        border-radius: 0.75rem;              
+        border: 1.5px solid #e5e7eb;         
         background:
           linear-gradient(#fff,#fff) padding-box,
           linear-gradient(135deg,#e5e7eb,#f3f4f6) border-box;
@@ -15,24 +15,25 @@
       }
       .stroke-input:focus{
         outline: none;
-        border-color: #4f46e5;               /* brand-600 */
+        border-color: #4f46e5;               
         box-shadow:
-          0 0 0 4px rgba(79,70,229,.12),     /* soft ring */
+          0 0 0 4px rgba(79,70,229,.12),     
           inset 0 1px 0 rgba(255,255,255,.9),
           0 2px 6px rgba(79,70,229,.15);
       }
-      /* Hover subtle */
       .stroke-input:hover{ border-color:#d1d5db; }
-      /* For <select> to keep height consistent */
       .stroke-input.select{ padding-right:2.25rem; }
     </style>
   @endpush
 
   <section class="max-w-2xl mx-auto">
     <div class="rounded-2xl border bg-white shadow-sm overflow-hidden">
-      <div class="p-6 border-b bg-gradient-to-r from-gray-50 to-white">
-        <h1 class="text-2xl md:text-3xl font-bold text-center">Document Submission Form</h1>
-        <p class="text-center text-gray-600 mt-1">Submission for proposals and accountability reports</p>
+      <div class="p-6 border-b bg-gradient-to-r from-gray-50 to-white text-center">
+        {{-- LOGO di atas judul --}}
+        <img src="{{ asset('images/logo.png') }}" alt="Logo" class="mx-auto h-14 w-auto mb-3">
+
+        <h1 class="text-2xl md:text-3xl font-bold">Document Submission Form</h1>
+        <p class="text-gray-600 mt-1">Submission for proposals and accountability reports</p>
       </div>
 
       <form method="POST" action="{{ route('public.surat.step1.store') }}" class="p-6 space-y-6">

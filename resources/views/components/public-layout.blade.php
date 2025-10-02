@@ -11,7 +11,7 @@
   {{-- Tailwind CDN --}}
   <script src="https://cdn.tailwindcss.com"></script>
 
-  {{-- Tailwind config: warna brand --}}
+  {{-- Tailwind config --}}
   <script>
     tailwind.config = {
       theme: {
@@ -23,17 +23,17 @@
     }
   </script>
 
-  {{-- Slot untuk head tambahan dari halaman (opsional) --}}
   @stack('head')
 </head>
 <body class="min-h-screen bg-gray-50 text-gray-800 font-poppins">
 
   {{-- NAVBAR --}}
   <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b">
-    <nav class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
+    <nav class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
       <a href="{{ route('home') }}" class="flex items-center gap-2 font-semibold">
-        <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-white">S</span>
-        <span>Surat System</span>
+        {{-- LOGO --}}
+        <img src="{{ asset('images/logo-email.png') }}" alt="Logo" class="h-8 w-auto">
+        <span class="text-lg">Surat System</span>
       </a>
 
       <ul class="flex items-center gap-5 text-sm">
@@ -50,7 +50,6 @@
           </form>
         </li>
 
-        {{-- Login / Dashboard --}}
         @auth
           <li>
             <a href="{{ route('dashboard') }}" class="rounded-lg bg-brand-600 px-3 py-1.5 text-white hover:bg-brand-700">
@@ -81,8 +80,15 @@
 
   {{-- FOOTER --}}
   <footer class="mt-10 border-t">
-    <div class="max-w-6xl mx-auto px-4 py-6 text-sm text-gray-500">
-      © {{ date('Y') }} Surat System — Public Portal
+    <div class="max-w-6xl mx-auto px-4 py-6 text-sm text-gray-500 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <img src="{{ asset('images/logo.png') }}" alt="Logo" class="h-6 w-auto">
+        <span>© {{ date('Y') }} Surat System — Public Portal</span>
+      </div>
+      <div>
+        <a href="#" class="hover:text-brand-600">Kebijakan</a> · 
+        <a href="#" class="hover:text-brand-600">Kontak</a>
+      </div>
     </div>
   </footer>
 </body>

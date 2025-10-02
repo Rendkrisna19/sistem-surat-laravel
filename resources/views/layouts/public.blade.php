@@ -27,7 +27,7 @@
       </a>
       <div class="ml-auto flex items-center gap-4">
         <a class="hover:text-brand-600" href="{{ route('public.panduan') }}">Panduan</a>
-        <a class="hover:text-brand-600" href="{{ route('public.surat.create') }}">Ajukan Surat</a>
+<a class="hover:text-brand-600" href="{{ route('public.surat.step1') }}">Ajukan Surat</a>
         <a class="hover:text-brand-600" href="{{ route('public.tracking.show', ['kode' => 'CEK-KODE']) }}">Tracking</a>
       </div>
     </nav>

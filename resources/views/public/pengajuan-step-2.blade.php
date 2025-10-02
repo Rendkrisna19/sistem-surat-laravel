@@ -73,6 +73,7 @@
 
     <div class="rounded-2xl border bg-white shadow-sm overflow-hidden">
       <div class="p-6 border-b bg-gradient-to-r from-gray-50 to-white text-center">
+          <img src="{{ asset('images/logo.png') }}" alt="Logo" class="mx-auto h-14 w-auto mb-3">
         <h2 class="text-2xl font-bold">Upload Document</h2>
         <p class="text-sm text-gray-600 mt-1">Lengkapi metadata & unggah berkas pendukung</p>
         <div class="mt-3 flex flex-wrap items-center justify-center gap-2">

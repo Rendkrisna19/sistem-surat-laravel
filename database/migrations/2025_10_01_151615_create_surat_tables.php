@@ -18,11 +18,17 @@ return new class extends Migration {
             $table->string('hp', 30)->nullable();
             $table->string('instansi', 120)->nullable();
 
+            $table->string('email_approval_token', 64)->nullable()->index();
+            $table->timestamp('email_approval_expires_at')->nullable();
+            $table->timestamp('email_approval_used_at')->nullable();
+
             // isi surat
             $table->string('perihal', 160)->nullable();
             $table->enum('jenis', ['Permohonan','Keuangan','Akademik','Umum'])->nullable();
             $table->date('tanggal_surat')->nullable();
             $table->text('isi')->nullable();
+
+
 
             // status alur
             $table->enum('status', [
@@ -33,6 +39,8 @@ return new class extends Migration {
                 'REJECTED',
                 'COMPLETED',
             ])->default('SUBMITTED');
+
+            
 
             // optional tujuan awal (kalau mau dipakai)
             $table->enum('tujuan_awal', ['FINANCE','ACADEMIC','ADMINISTRASI'])->nullable();

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Surat extends Model
 {
     protected $table = 'surat';
+    
 
     protected $fillable = [
         'tracking_code','first_name','middle_name','last_name','gender','email','hp','instansi',

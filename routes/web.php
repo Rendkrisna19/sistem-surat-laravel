@@ -12,35 +12,25 @@ use App\Http\Controllers\Public\SuratPublicController;
 use App\Http\Controllers\Admin\DashboardController as AdminDash;
 use App\Http\Controllers\Admin\SuratController as AdminSurat;
 use App\Http\Controllers\Public\TrackingController;
-// ===================
-// Halaman umum
-// ===================
+use App\Http\Controllers\MailActionController;
+use App\Http\Controllers\DownloadLampiranController;
+
+Route::get('/dl/surat/{file}', [DownloadLampiranController::class, 'show'])
+    ->name('dl.surat.file')         
+    ->middleware('signed');
+Route::get('/mail-action/{surat}/{action}', [MailActionController::class, 'handle'])
+    ->name('mail.action')
+    ->middleware('signed'); 
+    
 Route::view('/', 'public.panduan')->name('home');
 Route::view('/panduan', 'public.panduan')->name('public.panduan');
-
-// ===================
-// Tracking (masih dummy view; nanti bisa ganti ke controller)
-// ===================
 Route::get('/tracking/{kode}', [TrackingController::class, 'show'])
     ->name('public.tracking.show');
-
-
-// Form cari berdasarkan email
 Route::get('/pengajuan/saya', [SuratPublicController::class, 'form'])->name('public.pengajuan.my.form');
-// Submit email -> tampil daftar surat milik email tsb
 Route::post('/pengajuan/saya', [SuratPublicController::class, 'indexByEmail'])->name('public.pengajuan.my.index');
-// Detail surat by tracking code (hanya jika email sesi cocok)
 Route::get('/pengajuan/detail/{kode}', [SuratPublicController::class, 'detail'])->name('public.pengajuan.detail');
-
-// ===================
-// FLOW PENGAJUAN (3 layar)
-// ===================
-
-// STEP 1 (GET): identitas
 Route::get('/pengajuan', fn() => view('public.pengajuan-step-1'))
     ->name('public.surat.step1');
-
-// STEP 1 (POST): simpan sementara ke session -> redirect step2
 Route::post('/pengajuan/step-1', function (Request $r) {
     $v = $r->validate([
         'first_name'  => 'required|max:60',
@@ -52,30 +42,18 @@ Route::post('/pengajuan/step-1', function (Request $r) {
     session(['pengajuan.step1' => $v]);
     return to_route('public.surat.step2');
 })->name('public.surat.step1.store');
-
-// STEP 2 (GET): tipe dokumen + upload
 Route::get('/pengajuan/upload', function () {
     abort_unless(session()->has('pengajuan.step1'), 302, 'Silakan isi data terlebih dahulu.');
     return view('public.pengajuan-step-2');
 })->name('public.surat.step2');
-
-// STEP 2 (POST): FINAL SUBMIT -> CONTROLLER (SIMPAN DB + EMAIL)
-// !!! JANGAN ADA ROUTE LAIN UNTUK PATH INI !!!
 Route::post('/pengajuan/submit', [SuratSubmitController::class, 'submit'])
     ->name('public.surat.submit');
-
-// STEP 3 (GET): sukses
 Route::get('/pengajuan/sukses', fn() => view('public.pengajuan-success'))
     ->name('public.surat.success');
 
-// ===================
-// Auth (Breeze)
-// ===================
 require __DIR__ . '/auth.php';
 
-// ===================
-// Setelah login: redirect /dashboard -> sesuai role
-// ===================
+// Dashboard redirect berdasarkan role
 Route::middleware('auth')->get('/dashboard', function () {
     $role = auth()->user()->role ?? null;
     return match ($role) {
@@ -86,10 +64,6 @@ Route::middleware('auth')->get('/dashboard', function () {
         default         => abort(403),
     };
 })->name('dashboard');
-
-// ===================
-// ADMIN (UI di resources/views/admin/...)
-// ===================
 
 
 Route::middleware(['auth', 'role:ADMIN'])
@@ -104,10 +78,6 @@ Route::middleware(['auth', 'role:ADMIN'])
         Route::delete('/surat/{id}', [AdminSurat::class, 'destroy'])->name('surat.destroy'); // opsional
     });
 
-
-// ===================
-// FINANCE (pakai controller)
-// ===================
 Route::middleware(['auth', 'role:FINANCE'])
     ->prefix('finance')
     ->as('finance.')
@@ -120,9 +90,6 @@ Route::middleware(['auth', 'role:FINANCE'])
         Route::post('/surat/{id}/reject',  [FSurat::class, 'reject'])->name('surat.reject');
     });
 
-// ===================
-// AKADEMIK (sementara view / tombol dummy)
-// ===================
 Route::middleware(['auth', 'role:ACADEMIC'])
     ->prefix('akademik')->as('akademik.')->group(function () {
         Route::view('/dashboard', 'akademik.dashboard')->name('dashboard');
@@ -133,9 +100,7 @@ Route::middleware(['auth', 'role:ACADEMIC'])
         Route::post('/surat/{id}/approve', [ASurat::class, 'approve'])->name('surat.approve');
         Route::post('/surat/{id}/reject',  [ASurat::class, 'reject'])->name('surat.reject');
     });
-// ===================
-// ADMINISTRASI (sementara view / tombol dummy)
-// ===================
+
 Route::middleware(['auth', 'role:ADMINISTRASI'])
     ->prefix('administrasi')->as('administrasi.')->group(function () {
         Route::view('/dashboard', 'administrasi.dashboard')->name('dashboard');
