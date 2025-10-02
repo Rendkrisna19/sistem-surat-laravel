@@ -11,6 +11,7 @@ use App\Http\Controllers\Akademik\SuratController as ASurat;
 use App\Http\Controllers\Public\SuratPublicController;
 use App\Http\Controllers\Admin\DashboardController as AdminDash;
 use App\Http\Controllers\Admin\SuratController as AdminSurat;
+use App\Http\Controllers\Public\TrackingController;
 // ===================
 // Halaman umum
 // ===================
@@ -20,9 +21,8 @@ Route::view('/panduan', 'public.panduan')->name('public.panduan');
 // ===================
 // Tracking (masih dummy view; nanti bisa ganti ke controller)
 // ===================
-Route::get('/tracking/{kode}', function (string $kode) {
-    return view('public.tracking-show', compact('kode'));
-})->name('public.tracking.show');
+Route::get('/tracking/{kode}', [TrackingController::class, 'show'])
+    ->name('public.tracking.show');
 
 
 // Form cari berdasarkan email

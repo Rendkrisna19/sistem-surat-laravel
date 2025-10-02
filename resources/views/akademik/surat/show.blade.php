@@ -64,7 +64,7 @@
                 <td class="px-3 py-2 text-gray-500">{{ $log->created_at->format('d M Y H:i') }}</td>
                 <td class="px-3 py-2">{{ $log->from_status ?? '-' }}</td>
                 <td class="px-3 py-2 font-medium">{{ $log->to_status }}</td>
-                <td class="px-3 py-2">{{ optional($log->user)->name ?? '-' }}</td>
+                <td class="px-3 py-2">{{ optional($log->user)->name ?? '-' }}</td>php
                 <td class="px-3 py-2">{{ $log->note ?? '-' }}</td>
               </tr>
             @empty
