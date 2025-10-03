@@ -2,17 +2,38 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\SuratFile;                 // sesuaikan nama model lampiranmu
+use App\Models\SuratFile;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class DownloadLampiranController extends Controller
 {
-    // Route-model binding: {file} pada route = instance SuratFile
-    public function show(SuratFile $file)
+    // route: GET /dl/surat/{file}  -> name: dl.surat.file  (signed)
+    public function show(SuratFile $file, Request $request)
     {
-        // Opsi tambahan: validasi akses, status surat, dll.
+        // Optional: validasi signature
+        if (! $request->hasValidSignature()) {
+            abort(401, 'Link download tidak valid / kedaluwarsa');
+        }
 
-        // Pastikan path tersimpan di kolom 'path' & nama asli di 'original_name'
-        return Storage::download($file->path, $file->original_name);
+        $disk = 'public';
+        $path = ltrim($file->path, '/'); // jaga-jaga jika ada leading slash
+
+        if (! Storage::disk($disk)->exists($path)) {
+            abort(404, 'File tidak ditemukan pada server.');
+        }
+
+        $downloadName = $file->original_name ?: basename($path);
+        $mime = $file->mime ?: (Storage::disk($disk)->mimeType($path) ?? 'application/octet-stream');
+
+        // Pakai stream supaya aman untuk file besar, dan tidak memanggil file_size driver
+        $stream = Storage::disk($disk)->readStream($path);
+
+        return response()->streamDownload(function () use ($stream) {
+            fpassthru($stream);
+            if (is_resource($stream)) fclose($stream);
+        }, $downloadName, [
+            'Content-Type' => $mime,
+        ]);
     }
 }
